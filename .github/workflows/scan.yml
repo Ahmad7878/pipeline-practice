@@ -1,0 +1,38 @@
+name: Code Quality and Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    environment: reports
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install scanners
+        run: pip install flake8 bandit
+
+      - name: Code quality scan (flake8)
+        run: flake8 . --max-line-length=100 --exit-zero --output-file=flake8-report.txt
+
+      - name: Security scan (bandit)
+        run: bandit -r . -f txt -o bandit-report.txt --exit-zero
+
+      - name: Email the findings
+        if: always()
+        env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: python .github/scripts/send_report.py
