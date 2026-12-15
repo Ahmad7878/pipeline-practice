@@ -1,1 +1,3 @@
 line 1 : hello conflicts
+line 2 : shared line
+line 3 : end of file
